@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Prefix every Herdr tab label with its position in the tab bar: "1:ssh", "2:ML_paper", ...
+
+Re-running is safe: an existing "N:" prefix is stripped and recomputed, so the
+numbers follow the current order after tabs are moved, closed or created.
+Tabs that already carry the right label are not touched.
+
+Usage: herdr-tabnum [--session NAME]      (default: the session this shell is in)
+"""
+import json
+import re
+import subprocess
+import sys
+
+PREFIX = re.compile(r"^\d+:")
+BARE_NUMBER = re.compile(r"^\d+$")  # herdr's default auto-named label
+
+base = ["herdr"]
+if len(sys.argv) == 3 and sys.argv[1] == "--session":
+    base += ["--session", sys.argv[2]]
+elif len(sys.argv) != 1:
+    sys.exit(__doc__)
+
+
+def herdr(*args):
+    out = subprocess.run(base + list(args), check=True, capture_output=True, text=True).stdout
+    return json.loads(out)["result"] if out.strip() else None
+
+
+for ws in herdr("workspace", "list")["workspaces"]:
+    tabs = herdr("tab", "list", "--workspace", ws["workspace_id"])["tabs"]
+    for pos, tab in enumerate(tabs, start=1):
+        rest = PREFIX.sub("", tab["label"], count=1)
+        if BARE_NUMBER.match(rest):
+            rest = ""
+        new = f"{pos}:{rest}" if rest else str(pos)
+        if new != tab["label"]:
+            herdr("tab", "rename", tab["tab_id"], new)

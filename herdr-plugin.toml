@@ -1,0 +1,27 @@
+id = "lx1st.tabnum"
+name = "Tab Numbers"
+version = "0.1.0"
+min_herdr_version = "0.7.0"
+description = "Prefix each tab label with its position (1:, 2:, ...) so the prefix+1..9 targets are visible."
+platforms = ["linux", "macos"]
+
+[[actions]]
+id = "sync"
+title = "Renumber tabs now"
+command = ["python3", "herdr-tabnum"]
+
+[[events]]
+on = "tab.created"
+command = ["python3", "herdr-tabnum"]
+
+[[events]]
+on = "tab.closed"
+command = ["python3", "herdr-tabnum"]
+
+[[events]]
+on = "tab.moved"
+command = ["python3", "herdr-tabnum"]
+
+[[events]]
+on = "tab.renamed"
+command = ["python3", "herdr-tabnum"]
