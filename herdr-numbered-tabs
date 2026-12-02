@@ -5,7 +5,7 @@ Re-running is safe: an existing "N:" prefix is stripped and recomputed, so the
 numbers follow the current order after tabs are moved, closed or created.
 Tabs that already carry the right label are not touched.
 
-Usage: herdr-tabnum [--session NAME]      (default: the session this shell is in)
+Usage: herdr-numbered-tabs [--session NAME]      (default: the session this shell is in)
 """
 import json
 import re
